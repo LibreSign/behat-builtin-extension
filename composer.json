@@ -13,6 +13,7 @@
     "require": {
         "behat/behat": "^4.0",
         "composer/xdebug-handler": "^1.4 || ^2.0 || ^3.0",
+        "ext-posix": "*",
         "ext-sockets": "*",
         "php": ">=8.2",
         "symfony/config": "^6.4 || ^7.0",
