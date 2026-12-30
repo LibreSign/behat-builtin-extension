@@ -328,8 +328,9 @@ final class RunServerListener implements EventSubscriberInterface
         if ($groups === false) {
             return false;
         }
-        foreach ($groups as $group) {
-            if ($group == 'sudo' || $group == 'wheel') {
+        foreach ($groups as $groupId) {
+            $group = posix_getgrgid($groupId);
+            if ($group !== false && in_array($group['name'], ['sudo', 'wheel'], true)) {
                 return true;
             }
         }
@@ -577,7 +578,7 @@ final class RunServerListener implements EventSubscriberInterface
 
         return $exitCode === 0
             && isset($output[0])
-            && str_starts_with(trim((string)$output[0]), 'Z');
+            && str_starts_with(trim($output[0]), 'Z');
     }
 
     private function captureZombieWorkerExitStatuses(): void
@@ -717,7 +718,7 @@ final class RunServerListener implements EventSubscriberInterface
             return $pid;
         }
 
-        $pgid = trim((string) $output[0]);
+        $pgid = trim($output[0]);
 
         return ctype_digit($pgid) ? $pgid : $pid;
     }
@@ -788,7 +789,7 @@ final class RunServerListener implements EventSubscriberInterface
             }
         }
 
-        return array_keys($found);
+        return array_map('strval', array_keys($found));
     }
 
     /**
@@ -914,7 +915,7 @@ final class RunServerListener implements EventSubscriberInterface
             return false;
         }
 
-        return (int) trim((string) $output[0]) !== posix_getuid();
+        return (int) trim($output[0]) !== posix_getuid();
     }
 
     /**
@@ -1153,7 +1154,7 @@ final class RunServerListener implements EventSubscriberInterface
             return false;
         }
 
-        $state = trim((string)$output[0]);
+        $state = trim($output[0]);
 
         return $state !== '' && !str_starts_with($state, 'Z');
     }
